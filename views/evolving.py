@@ -220,7 +220,7 @@ def render():
                 <h1 style="color:#064E3B; font-size:1.65rem; font-weight:800; letter-spacing:-0.02em; margin:0;">
                     Module 1 — Risk Assessment Engine
                 </h1>
-                <span class="pill-safe" style="background:#DCFCE7; color:#166534; font-weight:700; padding:4px 14px; border-radius:9999px; font-size:0.80rem;">Active Session</span>
+                <span class="pill-safe" style="background:#DCFCE7; color:#166534; font-weight:700; padding:4px 14px; border-radius:9999px; font-size:0.80rem;">Module 1</span>
             </div>
             <div style="color:#374151; font-size:1.0rem; font-weight:600; margin-bottom:4px;">
                 Site Configuration & Hazard Parameters
