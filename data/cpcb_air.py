@@ -214,7 +214,12 @@ def fetch_cpcb_records(api_key: str, state: str, city: str, limit: int = 500) ->
         if isinstance(exc, (TimeoutError, socket.timeout)) or type(exc).__name__ in {"ReadTimeout", "ConnectTimeout"}:
             error = "data.gov.in timed out after retries."
         elif isinstance(exc, (ConnectionError, URLError)) or type(exc).__name__ == "ConnectionError":
-            error = "Could not connect to api.data.gov.in; check internet/DNS and retry."
+            reason = getattr(exc, "reason", None) or exc
+            detail = type(reason).__name__
+            reason_code = getattr(reason, "errno", None)
+            if reason_code is not None:
+                detail += f" (OS error {reason_code})"
+            error = f"Could not connect to api.data.gov.in ({detail}). Check deployment DNS/network and retry."
         else:
             error = f"CPCB response could not be read ({type(exc).__name__})."
 

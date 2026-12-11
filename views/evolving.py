@@ -861,6 +861,8 @@ def render():
                         )
                         if _find_stations or _refresh_stations:
                             st.session_state.pop("cpcb_selected_readings", None)
+                            st.session_state.pop("cpcb_fetch_result", None)
+                            st.session_state.pop("cpcb_fetch_location", None)
                             if _refresh_stations:
                                 fetch_cpcb_records.clear()
                             with st.spinner(
