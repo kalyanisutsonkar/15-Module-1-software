@@ -5,7 +5,6 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from components.helpers import get_base64_image
-from components.auth_state import logout_user
 from config import BASE_DIR, NAV_ITEMS
 
 _nav_component = components.declare_component(
@@ -176,38 +175,25 @@ def _render_reference_navbar(selected_nav="CRISP Overview", dark_mode=False):
 def render_navbar():
     query_params = getattr(st, "query_params", {})
     query_nav = query_params.get("nav")
-    query_account = query_params.get("account")
     launch_requested = query_params.get("launch") == "1"
     matched_query_nav = _match_nav(query_nav)
     if matched_query_nav:
         st.session_state.current_nav = matched_query_nav
         st.session_state.top_nav_radio = matched_query_nav
-        st.session_state.account_view = None
         if matched_query_nav == "An Evolving Initiative" and not launch_requested:
             st.session_state.software_launched = False
 
     if launch_requested:
-        st.session_state.account_view = None
         st.session_state.software_launched = True
         st.session_state.terms_accepted = False
         st.session_state.active_crisp_module = "Module 1"
         st.session_state.current_nav = "An Evolving Initiative"
         st.session_state.top_nav_radio = "An Evolving Initiative"
 
-    if query_account == "logout":
-        st.session_state.account_view = "logout"
-    elif query_account:
-        # Keep profile, settings, help, and administration screens dormant for now.
-        st.session_state.account_view = None
-    elif st.session_state.get("account_view") not in (None, "logout"):
-        st.session_state.account_view = None
-
     if query_nav and "nav" in query_params:
         del query_params["nav"]
     if launch_requested and "launch" in query_params:
         del query_params["launch"]
-    if query_account and "account" in query_params:
-        del query_params["account"]
 
     generation = st.session_state.get("nav_component_generation", 0)
     component_key = f"crisp_session_navbar_{generation}"
@@ -226,21 +212,16 @@ def render_navbar():
             if selected_event_nav:
                 st.session_state.current_nav = selected_event_nav
                 st.session_state.top_nav_radio = selected_event_nav
-                st.session_state.account_view = None
                 if selected_event_nav == "An Evolving Initiative":
                     # Entering the Initiative tab should show its landing content.
                     # Module launch links use the separate "launch" event/query.
                     st.session_state.software_launched = False
         elif event_type == "launch":
-            st.session_state.account_view = None
             st.session_state.software_launched = True
             st.session_state.terms_accepted = False
             st.session_state.active_crisp_module = "Module 1"
             st.session_state.current_nav = "An Evolving Initiative"
             st.session_state.top_nav_radio = "An Evolving Initiative"
-        elif event_type == "account" and event_value == "logout":
-            logout_user()
-            return True
         elif event_type == "theme":
             st.session_state.dark_mode = bool(event_value)
             return True
@@ -250,7 +231,7 @@ def render_navbar():
     # rerunning this script. Apply navigation first so the navbar and page are
     # rendered for the destination in the same run.
     pre_render_event = st.session_state.get(component_key)
-    if apply_nav_event(pre_render_event) and isinstance(pre_render_event, dict) and pre_render_event.get("type") in {"theme", "account"}:
+    if apply_nav_event(pre_render_event) and isinstance(pre_render_event, dict) and pre_render_event.get("type") == "theme":
         st.rerun()
 
     selected_nav = _match_nav(st.session_state.get("top_nav_radio"))
@@ -261,8 +242,8 @@ def render_navbar():
     nav_event = _render_reference_navbar(selected_nav, dark_mode=dark_mode)
     if isinstance(nav_event, dict):
         event_type = nav_event.get("type")
-        if event_type in {"theme", "account"} or apply_nav_event(nav_event):
-            # These actions need a fresh render (theme CSS, or the login screen).
+        if event_type == "theme" or apply_nav_event(nav_event):
+            # Theme changes need a fresh render while preserving the navbar widget.
             # The stable component key prevents the navbar iframe from remounting.
             st.rerun()
 

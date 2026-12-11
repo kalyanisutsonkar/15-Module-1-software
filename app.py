@@ -4,9 +4,6 @@ from config import LOGO_PATH
 from components.styles import load_all_styles, load_theme_css
 from components.helpers import render_page_reveals
 from components.navbar import render_navbar
-from components.account_ui import render_account_view
-from components.auth_state import logout_user
-from login import render_login
 from views import crisp_over_version2, users, framework, risk_module, limitations, developers, evolving
 # Original overview retained in views/overview.py for reference; v2 is routed below.
 
@@ -17,56 +14,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Authentication is tied to this Streamlit WebSocket session. Streamlit keeps
-# these values across widget-triggered script reruns.
-if "authenticated" not in st.session_state:
-    st.session_state["authenticated"] = False
-if "username" not in st.session_state:
-    st.session_state["username"] = ""
-if "current_user" not in st.session_state:
-    st.session_state["current_user"] = None
-
-if not st.session_state["authenticated"]:
-    login_succeeded = render_login()
-    if login_succeeded:
-        # Restart before drawing the authenticated shell. Otherwise the login
-        # form remains in this run's output behind the reviewer welcome dialog
-        # and can flash again when that dialog is dismissed.
-        st.rerun()
-    st.stop()
-
-# Keep existing account UI integrations compatible with the authenticated user.
-if st.session_state.get("current_user") is None:
-    username = st.session_state["username"]
-    st.session_state["current_user"] = {
-        "id": None,
-        "full_name": username,
-        "email": "",
-        "username": username,
-        "institution": "CRISP Reviewer",
-        "designation": "Reviewer",
-        "access_role": "user",
-        "is_active": 1,
-    }
-
-# Logout is a normal Streamlit widget, so it clears this session and reruns
-# without depending on cookies or browser storage.
-with st.sidebar:
-    st.caption(f"Signed in as **{st.session_state['username']}**")
-    st.button(
-        "Log out",
-        key="crisp_sidebar_logout",
-        use_container_width=True,
-        on_click=logout_user,
-    )
-
-# Show the beta reviewer notice only immediately after a successful sign-in.
-# The pending flag is not set during ordinary navigation or session restoration.
-if st.session_state.get("reviewer_welcome_pending"):
-    from components.reviewer_welcome import show_reviewer_welcome
-    show_reviewer_welcome()
-    st.stop()
-
 # Load global design styles
 load_all_styles()
 if "dark_mode" not in st.session_state:
@@ -75,15 +22,6 @@ load_theme_css(st.session_state.dark_mode)
 
 # Render the shared navigation and return the active page
 selected_nav = render_navbar()
-
-# Account screens are rendered within the authenticated app shell.
-if render_account_view(st.session_state.current_user):
-    from components.helpers import render_html
-    render_html("""
-    <div style="width:100%;display:flex;justify-content:flex-end;padding:12px 14px 6px;margin-top:10px;color:#6B7280;text-align:right;line-height:1.35;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-      <div><div style="font-size:.82rem;">Version: 1.0 | Release: Beta | Date: 30<sup>th</sup> November 2026</div><div style="font-size:.41rem;">Conceptualized &amp; Developed by CSIR-NEERI, Nagpur | In Collaboration with NIT Calicut</div></div>
-    </div>""")
-    st.stop()
 
 # Global Launch CRISP Software state initialization
 if "software_launched" not in st.session_state:

@@ -47,21 +47,16 @@
             const query = new URL(href, window.location.href).searchParams;
             if (link.classList.contains("crisp-nav-launch")) {
               setValue({ type: "launch", value: "An Evolving Initiative" });
-            } else if (link.classList.contains("crisp-profile-logout")) {
-              setValue({ type: "account", value: "logout" });
             } else {
               const nav = query.get("nav");
               if (nav) setValue({ type: "nav", value: nav });
             }
           });
 
-          const profileMenu = navbar.querySelector(".crisp-profile-menu");
           const updateHeight = () => {
             const navbarHeight = Math.ceil(navbar.getBoundingClientRect().height);
-            const menuExtra = profileMenu?.open ? Math.ceil(profileMenu.scrollHeight) : 0;
-            setHeight(navbarHeight + menuExtra);
+            setHeight(navbarHeight);
           };
-          profileMenu?.addEventListener("toggle", updateHeight);
           root._navbarResizeObserver = new ResizeObserver(updateHeight);
           root._navbarResizeObserver.observe(navbar);
           window.addEventListener("resize", updateHeight);
